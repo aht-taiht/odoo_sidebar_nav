@@ -1,0 +1,56 @@
+# Translation of Odoo Server.
+# Vietnamese (vi) translation of sidebar_nav.
+# This file contains the translation of the following modules:
+# 	* sidebar_nav
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-05 01:50+0000\n"
+"PO-Revision-Date: 2026-12-05 01:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sidebar_nav
+#. odoo-javascript
+#: code:addons/sidebar_nav/static/src/sidebar_nav/sidebar_nav.xml:0
+msgid "Apps"
+msgstr "Ứng dụng"
+
+#. module: sidebar_nav
+#. odoo-javascript
+#: code:addons/sidebar_nav/static/src/sidebar_nav/sidebar_nav.js:0
+msgid "Collapse sidebar"
+msgstr "Thu gọn thanh bên"
+
+#. module: sidebar_nav
+#: model:ir.model.fields,field_description:sidebar_nav.field_res_users_settings__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sidebar_nav
+#. odoo-javascript
+#: code:addons/sidebar_nav/static/src/sidebar_nav/sidebar_nav.js:0
+msgid "Expand sidebar"
+msgstr "Mở rộng thanh bên"
+
+#. module: sidebar_nav
+#: model:ir.model.fields,field_description:sidebar_nav.field_res_users_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: sidebar_nav
+#: model:ir.model.fields,field_description:sidebar_nav.field_res_users_settings__sidebar_nav_collapsed
+msgid "Sidebar Collapsed"
+msgstr "Thu gọn thanh bên"
+
+#. module: sidebar_nav
+#: model:ir.model,name:sidebar_nav.model_res_users_settings
+msgid "User Settings"
+msgstr "Thiết lập người dùng"

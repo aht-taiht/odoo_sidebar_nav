@@ -1,0 +1,132 @@
+// Sidebar ứng dụng, cố định dưới navbar.
+//
+// Màu lấy từ biến SCSS của Odoo nên bundle sáng và bundle dark mode (biên dịch
+// riêng) đều đúng. Các token `--ovn-*` là điểm móc tuỳ chọn: theme backend nào
+// khai báo chúng thì sidebar theo màu theme đó, không thì dùng giá trị của Odoo.
+
+body.o_web_client {
+    --SidebarNav-width: var(--ovn-sidebar-width, 210px);
+    --SidebarNav-collapsed-width: var(--ovn-sidebar-collapsed-width, 56px);
+}
+
+.o_sidebar_nav {
+    --SidebarNav-bg: var(--ovn-sidebar-bg, #{$o-view-background-color});
+    --SidebarNav-color: var(--ovn-sidebar-text, #{$o-main-text-color});
+    --SidebarNav-border: var(--ovn-border, #{$border-color});
+    --SidebarNav-hover-bg: var(--ovn-sidebar-hover, #{rgba($o-action, .08)});
+    --SidebarNav-active-bg: var(--ovn-sidebar-active, #{rgba($o-action, .12)});
+    --SidebarNav-active-color: var(--ovn-sidebar-active-text, #{$o-action});
+    --SidebarNav-active-border: var(--ovn-sidebar-active-border, #{$o-action});
+
+    position: fixed;
+    top: var(--ovn-navbar-height, #{$o-navbar-height});
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    width: var(--SidebarNav-width);
+    overflow: hidden;
+    background: var(--SidebarNav-bg);
+    border-right: 1px solid var(--SidebarNav-border);
+    transition: width .2s ease;
+
+    &.o_sidebar_nav_collapsed {
+        width: var(--SidebarNav-collapsed-width);
+
+        .o_sidebar_nav_header {
+            justify-content: center;
+        }
+
+        // Ẩn chữ nhưng giữ trong DOM; tên app vẫn còn ở thuộc tính title.
+        .o_sidebar_nav_label {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+}
+
+.o_sidebar_nav_header {
+    justify-content: flex-end;
+    padding: map-get($spacers, 2) map-get($spacers, 2);
+    border-bottom: 1px solid var(--SidebarNav-border);
+}
+
+.o_sidebar_nav_toggle {
+    padding: map-get($spacers, 1) map-get($spacers, 2);
+    color: var(--SidebarNav-color);
+    opacity: .7;
+
+    &:hover,
+    &:focus-visible {
+        opacity: 1;
+        color: var(--SidebarNav-active-color);
+    }
+}
+
+.o_sidebar_nav_apps {
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: map-get($spacers, 2) 0;
+}
+
+.o_sidebar_nav_item {
+    gap: map-get($spacers, 3);
+    // 13px lề trái + 3px viền = 16px: icon 24px nằm giữa cột thu gọn 56px.
+    padding: map-get($spacers, 2) map-get($spacers, 3) map-get($spacers, 2) 13px;
+    border-left: 3px solid transparent;
+    color: var(--SidebarNav-color);
+    font-weight: 500;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--SidebarNav-hover-bg);
+        color: var(--SidebarNav-active-color);
+    }
+
+    &[aria-current="page"] {
+        background: var(--SidebarNav-active-bg);
+        border-left-color: var(--SidebarNav-active-border);
+        color: var(--SidebarNav-active-color);
+    }
+}
+
+.o_sidebar_nav_icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: $border-radius;
+    object-fit: contain;
+}
+
+.o_sidebar_nav_font_icon {
+    font-size: 14px;
+}
+
+.o_sidebar_nav_label {
+    transition: opacity .15s;
+}
+
+// Đẩy nội dung sang phải đúng bằng bề rộng sidebar. Class chỉ có khi sidebar
+// đang hiện (không có trên điện thoại hay khi action chạy fullscreen).
+body.o_sidebar_nav_open:not(.o_home_menu_background) > .o_action_manager {
+    margin-left: var(--SidebarNav-width);
+    transition: margin-left .2s ease;
+}
+
+body.o_sidebar_nav_open.o_sidebar_nav_collapsed:not(.o_home_menu_background) > .o_action_manager {
+    margin-left: var(--SidebarNav-collapsed-width);
+}
+
+// Màn hình chủ của bản Enterprise tự chiếm trọn trang.
+body.o_home_menu_background .o_sidebar_nav {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_sidebar_nav,
+    .o_sidebar_nav_label,
+    body.o_sidebar_nav_open > .o_action_manager {
+        transition: none;
+    }
+}
