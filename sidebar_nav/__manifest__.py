@@ -1,11 +1,12 @@
 {
     'name': 'Sidebar Navigation',
-    'version': '20.0.1.1.0',
+    'version': '20.0.1.1.1',
     'category': 'Extra Tools',
     'summary': 'Collapsible app sidebar for the Odoo backend: every app one click away, remembered per user',
     'author': 'RobertHoang',
     'maintainer': 'RobertHoang',
     'website': 'https://innovasol.tech',
+    'live_test_url': 'https://odoo20.innovasol.tech',
     'support': 'support@innovasol.tech',
     'license': 'LGPL-3',
     'images': ['static/description/banner.png'],
