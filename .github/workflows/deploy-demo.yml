@@ -1,0 +1,52 @@
+# Deploy module sidebar_nav lên demo công khai https://odoo19.innovasol.tech (dùng chung với demo dashboard) mỗi khi nhánh
+# 19.0 có commit mới. Workflow sửa thẳng ở repo này (repo không có script export; rsync từ monorepo chỉ đụng sidebar_nav/).
+# Khoá SSH trong Secrets chỉ làm được hai việc: chuyển tiếp TCP qua hai chặng, và gọi lệnh deploy trên máy đích.
+# Lệnh đó chỉ deploy đúng commit đang là đầu nhánh 19.0. Workflow không chạy theo PR từ fork (repo công khai).
+name: Deploy demo
+
+on:
+  push:
+    branches: ["19.0"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: odoo19-demo
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to odoo19.innovasol.tech
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: odoo19-demo
+    steps:
+      - name: Prepare SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_SSH_CONFIG: ${{ secrets.DEPLOY_SSH_CONFIG }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_CONFIG" > ~/.ssh/config
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/config ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          # rc 255 = SSH rớt (máy đích đĩa chậm, hay lỡ banner). Lệnh deploy chạy tách khỏi phiên SSH nên gọi lại an toàn:
+          # lần sau chờ khoá rồi báo up-to-date nếu lần trước đã xong.
+          for attempt in 1 2 3; do
+            ssh km1-deploy "deploy $GITHUB_SHA" && exit 0 || rc=$?
+            [ "$rc" -ne 255 ] && exit "$rc"
+            echo "::warning::SSH rớt (rc 255), thử lại lần $((attempt + 1))"
+            sleep 20
+          done
+          exit 255
+
+      - name: Remove key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
