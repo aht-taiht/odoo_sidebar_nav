@@ -1,4 +1,4 @@
-# Sidebar Navigation for Odoo 19
+# Sidebar Navigation for Odoo 20
 
 Every Odoo app one click away: a slim sidebar on the left of the backend lists
 the apps the user can open, with the current app highlighted. It folds down to
@@ -19,7 +19,7 @@ icons, and that choice is remembered for each user.
 
 | Branch | Odoo version |
 |--------|--------------|
-| `19.0` | Odoo 19 |
+| `20.0` | Odoo 20 |
 
 ## Installation
 

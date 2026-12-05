@@ -2,29 +2,31 @@
 <templates xml:space="preserve">
 
     <t t-name="sidebar_nav.SidebarNav">
-        <aside t-if="visible" class="o_sidebar_nav d-flex flex-column"
-               t-att-class="{ o_sidebar_nav_collapsed: state.collapsed }">
+        <aside t-if="this.visible" class="o_sidebar_nav d-flex flex-column"
+               t-att-class="{ o_sidebar_nav_collapsed: this.state.collapsed }">
             <div class="o_sidebar_nav_header d-flex flex-shrink-0">
                 <button type="button" class="o_sidebar_nav_toggle btn btn-link"
-                        t-att-title="toggleLabel"
-                        t-att-aria-label="toggleLabel"
-                        t-att-aria-expanded="state.collapsed ? 'false' : 'true'"
-                        t-on-click="toggleCollapsed">
-                    <i t-attf-class="fa fa-angle-double-{{ state.collapsed ? 'right' : 'left' }}" aria-hidden="true"/>
+                        t-att-title="this.toggleLabel"
+                        t-att-aria-label="this.toggleLabel"
+                        t-att-aria-expanded="this.state.collapsed ? 'false' : 'true'"
+                        t-on-click="() => this.toggleCollapsed()">
+                    <i class="oi" aria-hidden="true"
+                       t-att-data-icon="this.state.collapsed ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left'"/>
                 </button>
             </div>
             <nav class="o_sidebar_nav_apps flex-grow-1" aria-label="Apps">
-                <a t-foreach="apps" t-as="app" t-key="app.id"
+                <a t-foreach="this.apps" t-as="app" t-key="app.id"
                    class="o_sidebar_nav_item d-flex align-items-center"
                    t-att-href="app.href"
                    t-att-title="app.label"
                    t-att-data-menu-xmlid="app.xmlid"
-                   t-att-aria-current="app.id === currentAppId ? 'page' : false"
+                   t-att-aria-current="app.id === this.state.currentAppId ? 'page' : false"
                    t-on-click="(ev) => this.onAppClick(app, ev)">
                     <img t-if="app.webIconData" class="o_sidebar_nav_icon" t-att-src="app.webIconData" alt=""/>
                     <span t-else="" class="o_sidebar_nav_icon o_sidebar_nav_font_icon d-flex align-items-center justify-content-center"
                           t-attf-style="background-color: {{ app.webIcon.backgroundColor }}; color: {{ app.webIcon.color }};">
-                        <i t-att-class="app.webIcon.iconClass" aria-hidden="true"/>
+                        <!-- Odoo 20: icon app là tên Material Symbol (webIcon.icon), không còn class FontAwesome. -->
+                        <i class="oi" t-att-data-icon="app.webIcon.icon" aria-hidden="true"/>
                     </span>
                     <span class="o_sidebar_nav_label text-truncate" t-out="app.label"/>
                 </a>

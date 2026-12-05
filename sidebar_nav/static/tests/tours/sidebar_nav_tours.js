@@ -90,7 +90,6 @@ registry.category("web_tour.tours").add("sidebar_nav_tour", {
 /** Action client chạy fullscreen, chỉ dùng trong test. */
 class FullscreenProbe extends Component {
     static template = xml`<div class="o_sidebar_nav_fullscreen_probe">Fullscreen</div>`;
-    static props = ["*"];
 }
 registry.category("actions").add("sidebar_nav.fullscreen_probe", FullscreenProbe);
 

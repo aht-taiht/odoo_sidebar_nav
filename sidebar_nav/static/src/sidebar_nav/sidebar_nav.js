@@ -1,4 +1,4 @@
-import { Component, useEffect, useState } from "@odoo/owl";
+import { Component, onWillDestroy, proxy, useEffect } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { user } from "@web/core/user";
@@ -7,17 +7,18 @@ import { computeAppsAndMenuItems } from "@web/webclient/menus/menu_helpers";
 
 /** Field của res.users.settings; Odoo gửi sẵn trong session nên đọc được ngay lúc khởi động. */
 const COLLAPSED_SETTING = "sidebar_nav_collapsed";
+const BODY_CLASSES = ["o_sidebar_nav_open", "o_sidebar_nav_collapsed"];
 
 export class SidebarNav extends Component {
     static template = "sidebar_nav.SidebarNav";
-    static props = {};
 
     setup() {
         this.menu = useService("menu");
-        this.ui = useState(useService("ui"));
-        this.state = useState({
+        this.ui = proxy(useService("ui"));
+        this.state = proxy({
             collapsed: Boolean(user.settings[COLLAPSED_SETTING]),
             fullscreen: false,
+            currentAppId: this.menu.getCurrentApp()?.id,
         });
         // Cùng cách WebClient quyết định có vẽ navbar hay không: action fullscreen
         // (vd trình sửa website) ẩn navbar thì sidebar cũng phải nhường chỗ.
@@ -26,17 +27,19 @@ export class SidebarNav extends Component {
                 this.state.fullscreen = mode === "fullscreen";
             }
         });
-        useBus(this.env.bus, "MENUS:APP-CHANGED", () => this.render());
+        // OWL 3 không còn this.render(): app đang mở giữ trong state để template tự vẽ lại.
+        useBus(this.env.bus, "MENUS:APP-CHANGED", () => {
+            this.state.currentAppId = this.menu.getCurrentApp()?.id;
+        });
         // Class trên body để đẩy nội dung sang phải đúng bằng bề rộng sidebar.
-        useEffect(
-            (visible, collapsed) => {
-                const body = document.body.classList;
-                body.toggle("o_sidebar_nav_open", visible);
-                body.toggle("o_sidebar_nav_collapsed", visible && collapsed);
-                return () => body.remove("o_sidebar_nav_open", "o_sidebar_nav_collapsed");
-            },
-            () => [this.visible, this.state.collapsed]
-        );
+        // Effect của OWL 3 tự theo dõi các giá trị đọc bên trong và chạy lại khi chúng đổi.
+        useEffect(() => {
+            const visible = this.visible;
+            const body = document.body.classList;
+            body.toggle("o_sidebar_nav_open", visible);
+            body.toggle("o_sidebar_nav_collapsed", visible && this.state.collapsed);
+        });
+        onWillDestroy(() => document.body.classList.remove(...BODY_CLASSES));
         this.toggleLabels = {
             expand: _t("Expand sidebar"),
             collapse: _t("Collapse sidebar"),
@@ -45,10 +48,6 @@ export class SidebarNav extends Component {
 
     get apps() {
         return computeAppsAndMenuItems(this.menu.getMenuAsTree("root")).apps;
-    }
-
-    get currentAppId() {
-        return this.menu.getCurrentApp()?.id;
     }
 
     /** Điện thoại dùng menu ứng dụng sẵn có của Odoo, không vẽ sidebar. */

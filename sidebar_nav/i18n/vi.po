@@ -1,14 +1,13 @@
 # Translation of Odoo Server.
-# Vietnamese (vi) translation of sidebar_nav.
 # This file contains the translation of the following modules:
 # 	* sidebar_nav
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:50+0000\n"
-"PO-Revision-Date: 2026-12-05 01:50+0000\n"
+"POT-Creation-Date: 2026-12-05 02:13+0000\n"
+"PO-Revision-Date: 2026-12-05 02:13+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: vi\n"
@@ -30,6 +29,13 @@ msgid "Collapse sidebar"
 msgstr "Thu gọn thanh bên"
 
 #. module: sidebar_nav
+#: model:ir.module.module,summary:base.module_sidebar_nav
+msgid ""
+"Collapsible app sidebar for the Odoo backend: every app one click away, "
+"remembered per user"
+msgstr "Thanh bên liệt kê ứng dụng trong backend Odoo: mở mọi ứng dụng bằng một cú bấm, thu gọn được và nhớ theo từng người dùng"
+
+#. module: sidebar_nav
 #: model:ir.model.fields,field_description:sidebar_nav.field_res_users_settings__display_name
 msgid "Display Name"
 msgstr "Tên hiển thị"
@@ -49,6 +55,11 @@ msgstr "ID"
 #: model:ir.model.fields,field_description:sidebar_nav.field_res_users_settings__sidebar_nav_collapsed
 msgid "Sidebar Collapsed"
 msgstr "Thu gọn thanh bên"
+
+#. module: sidebar_nav
+#: model:ir.module.module,shortdesc:base.module_sidebar_nav
+msgid "Sidebar Navigation"
+msgstr "Thanh điều hướng ứng dụng"
 
 #. module: sidebar_nav
 #: model:ir.model,name:sidebar_nav.model_res_users_settings
