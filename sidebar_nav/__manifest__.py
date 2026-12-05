@@ -1,6 +1,6 @@
 {
     'name': 'Sidebar Navigation',
-    'version': '19.0.1.1.0',
+    'version': '17.0.1.1.0',
     'category': 'Extra Tools',
     'summary': 'Collapsible app sidebar for the Odoo backend: every app one click away, remembered per user',
     'author': 'RobertHoang',

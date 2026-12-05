@@ -1,12 +1,37 @@
+/** @odoo-module **/
+
 import { Component, useEffect, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
-import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
-import { computeAppsAndMenuItems } from "@web/webclient/menus/menu_helpers";
 
 /** Field của res.users.settings; Odoo gửi sẵn trong session nên đọc được ngay lúc khởi động. */
 const COLLAPSED_SETTING = "sidebar_nav_collapsed";
+/** Màu chủ đạo của Odoo 17 Community, cho app không có ảnh icon lẫn icon font. */
+const FALLBACK_ICON = { iconClass: "fa fa-th-large", color: "#FFFFFF", backgroundColor: "#71639E" };
+
+/**
+ * Odoo 17 gửi icon app dạng base64 thô (chưa có tiền tố data:) và helper menu của web
+ * trỏ icon mặc định sang web_enterprise — Community không có. Tự dựng danh sách app
+ * theo đúng cách command palette của 17 dựng icon (menu_providers.js).
+ */
+function toSidebarApp(app) {
+    const item = {
+        id: app.id,
+        label: app.name,
+        xmlid: app.xmlid,
+        href: `/web#menu_id=${app.id}&action=${app.actionID}`,
+    };
+    if (app.webIconData) {
+        const data = app.webIconData.replace(/\s/g, "");
+        const prefix = data.startsWith("P") ? "data:image/svg+xml;base64," : "data:image/png;base64,";
+        item.webIconData = data.startsWith("data:image") ? data : prefix + data;
+    } else {
+        const [iconClass, color, backgroundColor] = (app.webIcon || "").split(",");
+        item.webIcon = backgroundColor !== undefined ? { iconClass, color, backgroundColor } : FALLBACK_ICON;
+    }
+    return item;
+}
 
 export class SidebarNav extends Component {
     static template = "sidebar_nav.SidebarNav";
@@ -14,13 +39,14 @@ export class SidebarNav extends Component {
 
     setup() {
         this.menu = useService("menu");
+        this.user = useService("user");
         this.ui = useState(useService("ui"));
         this.state = useState({
-            collapsed: Boolean(user.settings[COLLAPSED_SETTING]),
+            collapsed: Boolean(this.user.settings?.[COLLAPSED_SETTING]),
             fullscreen: false,
         });
         // Cùng cách WebClient quyết định có vẽ navbar hay không: action fullscreen
-        // (vd trình sửa website) ẩn navbar thì sidebar cũng phải nhường chỗ.
+        // ẩn navbar thì sidebar cũng phải nhường chỗ.
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", ({ detail: mode }) => {
             if (mode !== "new") {
                 this.state.fullscreen = mode === "fullscreen";
@@ -44,7 +70,7 @@ export class SidebarNav extends Component {
     }
 
     get apps() {
-        return computeAppsAndMenuItems(this.menu.getMenuAsTree("root")).apps;
+        return this.menu.getApps().filter((app) => app.actionID).map(toSidebarApp);
     }
 
     get currentAppId() {
@@ -71,7 +97,7 @@ export class SidebarNav extends Component {
 
     async toggleCollapsed() {
         this.state.collapsed = !this.state.collapsed;
-        await user.setUserSettings(COLLAPSED_SETTING, this.state.collapsed);
+        await this.user.setUserSettings(COLLAPSED_SETTING, this.state.collapsed);
     }
 }
 
