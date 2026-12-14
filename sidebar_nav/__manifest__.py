@@ -9,7 +9,7 @@
     'live_test_url': 'https://odoo17.innovasol.tech',
     'support': 'support@innovasol.tech',
     'license': 'LGPL-3',
-    'images': ['static/description/banner.png'],
+    'images': ['static/description/banner.gif'],
     'depends': ['web'],
     'data': [],
     'assets': {
